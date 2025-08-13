@@ -1,6 +1,7 @@
-import { StyleSheet, Image, TextInput, Button } from 'react-native';
+import { StyleSheet, Image, TextInput, Button, ActivityIndicator } from 'react-native';
 import { useState } from 'react';
 import { Text, View } from '@/components/Themed';
+import PersonRequests from '@/services/api/PersonRequests';
 
 export default function TabOneScreen() {
   const [nome, setNome] = useState('');
@@ -8,6 +9,36 @@ export default function TabOneScreen() {
   const [cpf, setCpf] = useState('');
   const [telefone, setTelefone] = useState('');
   const [email, setEmail] = useState('');
+  const [carregando, setCarregando] = useState(false);
+
+  async function enviarFormulario(
+    person: {
+      nome: string;
+      sobrenome: string;
+      cpf: string;
+      email: string;
+      telefone: string;
+    }
+  ) {
+    setCarregando(true); //Inicia o spinner
+    try {
+      const respostaPerson = await PersonRequests.postPerson(person);
+
+      if (respostaPerson.ok) {
+        console.log('Pessoa cadastrada com sucesso!');
+        alert("Pessoa cadastrada com sucesso!");
+      } else {
+        console.log("Erro ao cadastrar pessoa");
+        alert("Erro ao cadastrar pessoa")
+      }
+
+    } catch (error) {
+      console.log('Erro na requisição!' + error);
+      alert('Erro inesperado.');
+    } finally {
+      setCarregando(false);
+    }
+  }
 
   return (
     <View style={styles.container}>
@@ -48,8 +79,17 @@ export default function TabOneScreen() {
       />
       <Button
         title="Enivar"
-        onPress={() => { alert(`Nome: ${nome} \nSobrenome: ${sobrenome} \nCPF: ${cpf}\nTelefone: ${telefone}\nE-mail: ${email}`) }}
+        onPress={() => enviarFormulario({
+          nome: nome,
+          sobrenome: sobrenome,
+          cpf: cpf,
+          telefone: telefone,
+          email: email
+        })}
       />
+      {carregando && (
+        <ActivityIndicator size="large" color="#007bff" style={{marginTop: 20}} />
+      )}
     </View>
   );
 }
